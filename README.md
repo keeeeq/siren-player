@@ -2,7 +2,7 @@
 
 为[塞壬唱片（Monster Siren Records）](https://monster-siren.hypergryph.com/)做的非官方音乐播放器。支持 Apple 芯片 Mac 和本地网页，两种版本共用搜索和播放界面。
 
-搜 `Misty Memory` 就能看到 Day、Night、Acoustic 三个版本。点 Night 直接播放，继续翻专辑、换关键词或刷新曲库，正在播放的歌和队列都会保留。
+
 
 - 按歌曲、专辑、艺人查找，也支持混合输入，例如 `火山旅梦 night`。
 - 每次选曲从官网获取最新的音源地址，由 WebKit 或浏览器直接播放 WAV、MP3 等原始音源。
