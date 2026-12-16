@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111113">
+  <title>Siren Player · 塞壬唱片</title>
+  <link rel="icon" href="./siren.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preconnect" href="https://web.hycdn.cn">
+  <link rel="preconnect" href="https://res01.hycdn.cn">
+  <script src="./app.mjs" type="module"></script>
+</head>
+<body>
+  <div id="app">
+    <div id="shade" data-action="dismiss"></div>
+    <aside id="side" aria-label="侧栏">
+      <button class="brand" data-action="nav" data-id="home"><img src="./siren.svg" alt=""><span>Siren Player</span></button>
+      <nav id="nav"></nav>
+      <section class="shelf">
+        <div class="nav-label">我的歌单<button data-icon="add" data-action="new-list" title="新建歌单"></button></div>
+        <div id="playlists"></div>
+      </section>
+      <div class="side-bottom">
+        <button data-action="shortcuts" title="快捷键"><span data-icon="keyboard"></span><span>快捷键</span></button>
+        <a href="https://monster-siren.hypergryph.com/" target="_blank" rel="noopener noreferrer" title="塞壬唱片官网"><span>塞壬唱片官网</span><span data-icon="external"></span></a>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" data-action="menu" data-icon="menu" title="导航菜单"></button>
+        <button id="back" data-action="back" data-icon="back" title="返回" disabled></button>
+        <button id="forward" data-action="forward" data-icon="arrow" title="前进" disabled></button>
+        <label class="search">
+          <span data-icon="search"></span>
+          <input id="search" type="text" inputmode="search" placeholder="搜索歌曲、专辑或艺人" aria-label="搜索歌曲、专辑或艺人" autocomplete="off" spellcheck="false" maxlength="160">
+          <kbd>/</kbd>
+          <button title="清空搜索" data-action="clear" data-icon="clear" hidden></button>
+        </label>
+        <div id="counts"></div>
+        <button title="刷新曲库" id="refresh" data-action="refresh" data-icon="refresh"></button>
+      </header>
+      <div id="scroll">
+        <div id="content"><div class="empty">正在连接塞壬唱片…</div></div>
+      </div>
+    </main>
+    <aside id="panel" aria-label="播放面板" hidden></aside>
+    <footer aria-label="播放栏">
+      <div class="now">
+        <button id="art" data-action="current" title="查看当前专辑"></button>
+        <div class="meta">
+          <div><button data-action="lyrics" id="songtitle" class="truncate">Siren Player</button><span id="format" hidden></span></div>
+          <button data-action="current" id="artist" class="truncate">塞壬唱片</button>
+        </div>
+        <button data-action="favorite" id="favorite" data-icon="heart" title="收藏歌曲"></button>
+      </div>
+      <div class="transport">
+        <div class="controls">
+          <button data-action="shuffle" data-icon="shuffle" title="随机播放"></button>
+          <button data-action="prev" data-icon="prev" title="上一首"></button>
+          <button data-action="toggle" data-icon="play" id="toggle" title="播放"></button>
+          <button data-action="next" data-icon="next" title="下一首"></button>
+          <button data-action="repeat" data-icon="repeat" title="顺序播放"></button>
+        </div>
+        <div class="timeline">
+          <time id="elapsed">0:00</time>
+          <input type="range" aria-label="播放进度" id="progress" min="0" max="1" step="0.1" value="0" disabled>
+          <time id="duration">–:––</time>
+        </div>
+      </div>
+      <div class="extras">
+        <div class="volume">
+          <button data-action="mute" data-icon="volume" title="静音"></button>
+          <input id="volume" type="range" aria-label="音量" min="0" max="1" value="0.7" step="0.01">
+        </div>
+        <button class="lyric" data-action="lyrics" title="歌词"><span>词</span></button>
+        <button class="queue" data-action="queue" title="播放队列"><span data-icon="queue"></span><span id="qcount"></span></button>
+      </div>
+      <audio id="audio" preload="none"></audio>
+    </footer>
+  </div>
+  <div id="popover" hidden></div>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <noscript>请启用 JavaScript 使用播放器。</noscript>
+</body>
+</html>

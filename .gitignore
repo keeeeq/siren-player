@@ -1,0 +1,25 @@
+# Personal libraries and exported data
+.cache/
+records.json
+Siren Player*.json
+.env
+.env.*
+*.log
+
+# Builds and local tools
+.build/
+dist/
+*.app/
+*.dmg
+*.zip
+*.xcuserstate
+xcuserdata/
+DerivedData/
+node_modules/
+.DS_Store
+
+# Listening uses the official stream
+*.mp3
+*.wav
+*.flac
+*.lrc

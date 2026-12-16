@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <title>导出网页版数据 · Siren Player</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      color-scheme: dark;
+      margin: 0; padding: 36px 20px; min-height: 100vh;
+      display: grid; place-items: center;
+      background: radial-gradient(ellipse at top, #2b1e27, transparent 65%), #101012;
+      color: #f5f5f6;
+      font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+    }
+    main { width: min(100%, 500px) }
+    .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:700; letter-spacing:-.8px }
+    h1 { margin: 24px 0 8px; font-size:clamp(24px, 6vw, 32px); line-height:1.3 }
+    p { margin:0; color:#bcbcc4 }
+    dl { display:flex; padding:22px 0; margin:24px 0 14px; background:#ffffff08; border:1px solid #ffffff13; border-radius:16px }
+    dl div { flex:1; display:flex; flex-direction:column-reverse; align-items:center }
+    dl div + div { border-left:1px solid #ffffff14 }
+    dt { font-size:13px; color:#bcbcc4 }
+    dd { margin:0; font-size:28px; font-weight:650; line-height:1.35 }
+    #status { font-size:14px; color:#dfd8dd }
+    button {
+      width:100%; margin:20px 0 14px; padding:11px 18px; border:0; border-radius:24px;
+      background:#ff8ca4; color:#2b1218; font:inherit; font-weight:600; cursor:pointer
+    }
+    button:hover { background:#ffa1b5 }
+    button:disabled { opacity:.45; cursor:default }
+    .note { font-size:13px; color:#aaaab3 }
+    strong { color:#eeeef1; font-weight:550 }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">
+        <path d="M5 23L7 17M10 30L16 10M16 35L25 5M25 30L31 10M33 23L35 17" stroke="#ff8ca4" stroke-width="4.7" stroke-linecap="round"/>
+      </svg>
+      Siren Player
+    </div>
+    <h1>把音乐记录带到 Mac 版</h1>
+    <p>请在原先使用播放器的浏览器中打开此页。下载后，在 Mac 版点 <strong>文件 → 导入网页版数据…</strong>，选择下载的 JSON 文件。</p>
+    <dl>
+      <div><dt>收藏歌曲</dt><dd id="likes">–</dd></div>
+      <div><dt>最近播放</dt><dd id="recent">–</dd></div>
+      <div><dt>我的歌单</dt><dd id="lists">–</dd></div>
+    </dl>
+    <p id="status" role="status">正在读取此浏览器保存的音乐记录…</p>
+    <button type="button" id="download" disabled>下载网页版数据</button>
+    <p class="note">导入时会合并收藏、最近播放和歌单。首次使用 Mac 版时还可恢复播放位置。导出仅在本地完成，保留网页版原有记录，文件不含音频。</p>
+  </main>
+  <script>
+    const button = document.getElementById('download')
+    const statusLine = document.getElementById('status')
+    const keys = ['likes', 'recent', 'lists', 'player']
+    const read = key => JSON.parse(localStorage.getItem('siren.' + key))
+    function ids(value) {
+      if (value == null) return []
+      if (!Array.isArray(value) || value.some(id => typeof id !== 'string')) throw new Error()
+      return value
+    }
+    function snapshot() {
+      const likes = ids(read('likes'))
+      const recent = ids(read('recent'))
+      const lists = (read('lists') ?? []).map(({id, name, ids: songs}) => {
+        if (typeof id !== 'string' || typeof name !== 'string') throw new Error()
+        return {id, name, ids:ids(songs)}
+      })
+      const item = read('player')
+      let player = null
+      if (item && typeof item.id === 'string' && item.id) {
+        player = {
+          id:item.id, queue:ids(item.queue), original:item.original == null ? null : ids(item.original),
+          repeat:[1, 2].includes(item.repeat) ? item.repeat : 0,
+          volume:Number.isFinite(item.volume) ? item.volume : 0.7,
+          muted:item.muted === true, position:Number.isFinite(item.position) ? item.position : 0
+        }
+      }
+      return {format:'siren-player', version:1, likes, recent, lists, player}
+    }
+    function refresh() {
+      try {
+        const data = snapshot()
+        for (const key of ['likes', 'recent', 'lists']) {
+          document.getElementById(key).textContent = data[key].length
+        }
+        const library = data.likes.length || data.recent.length || data.lists.length
+        button.disabled = !library && !data.player
+        statusLine.textContent = button.disabled
+          ? '这里还没有记录。请确认浏览器、用户配置和网页地址（包括端口）与平时使用的一致。'
+          : library ? '可以下载当前记录。' : '仅找到播放队列和播放器设置。若缺少收藏，请检查浏览器和网页地址。'
+        return data
+      } catch {
+        button.disabled = true
+        statusLine.textContent = '无法读取本地记录。请检查浏览器是否允许网站存储，以及原播放器能否正常显示记录。'
+      }
+    }
+    button.addEventListener('click', () => {
+      const data = refresh()
+      if (!data || button.disabled) return
+      const file = new Blob([JSON.stringify(data)], {type:'application/json;charset=utf-8'})
+      const link = document.createElement('a')
+      link.download = 'Siren Player.json'
+      link.href = URL.createObjectURL(file)
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    })
+    window.addEventListener('storage', event => {
+      if (event.key === null || keys.some(key => event.key === 'siren.' + key)) refresh()
+    })
+    refresh()
+  </script>
+</body>
+</html>
